@@ -1,47 +1,35 @@
 class Solution {
 public:
-bool find(vector<vector<char>>& board, string& word, int r,int c,int k){
-    if(k==word.length()){
+bool solve(int start,int i,int j,vector<vector<bool>>&used,string& word,vector<vector<char>>& board){
+    if(start==word.size()){
         return true;
     }
-    char temp=board[r][c];
-    board[r][c]='#';
-    if(r>0&&board[r-1][c]==word[k]){
-        if(find(board,word,r-1,c,k+1)){
-            board[r][c]=temp;
-            return true;
-        }
+    if(i<0||i>=board.size()||j<0||j>=board[0].size()){
+        return false;
     }
-    if(r<board.size()-1&&board[r+1][c]==word[k]){
-        if(find(board,word,r+1,c,k+1)){
-            board[r][c]=temp;
-            return true;
-        }
+    if(used[i][j]){
+        return false;
     }
-    if(c>0&&board[r][c-1]==word[k]){
-        if(find(board,word,r,c-1,k+1)){
-            board[r][c]=temp;
-            return true;
-        }
+    if(board[i][j]!=word[start]){
+        return false;
     }
-    if(c<board[0].size()-1&&board[r][c+1]==word[k]){
-        if(find(board,word,r,c+1,k+1)){
-            board[r][c]=temp;
-            return true;
-        }
-    }
-    board[r][c]=temp;
-    return false;
+    used[i][j]=true;
+    bool found=solve(start+1,i-1,j,used,word,board)||solve(start+1,i+1,j,used,word,board)
+    ||solve(start+1,i,j-1,used,word,board)||solve(start+1,i,j+1,used,word,board);
+    used[i][j]=false;
+    return found;
 }
     bool exist(vector<vector<char>>& board, string word) {
-        int k=0;
-        for(int i=0;i<board.size();i++){
+        vector<vector<bool>>used(board.size(),vector<bool>(board[0].size(),false));
+          for(int i=0;i<board.size();i++){
             for(int j=0;j<board[0].size();j++){
-                if((board[i][j]==word[0])&&find(board,word,i,j,k+1)){
-                    return true;
+                if(board[i][j]==word[0]){
+                    if(solve(0,i,j,used,word,board)){
+                        return true;
+                    }
                 }
             }
-        }
-        return false;
+          }
+          return false;
     }
 };
